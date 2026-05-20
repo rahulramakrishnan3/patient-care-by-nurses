@@ -2,20 +2,32 @@ import { useState } from "react";
 import { useCareData } from "../../careLogs/useCareData.js";
 import PageHeader from "../../../shared/components/PageHeader.jsx";
 import { StatusBadge } from "../../../shared/components/Badge.jsx";
+import FormModal from "../../../shared/components/FormModal.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 
 function PatientManagementPage() {
   const { addPatient, patients } = useCareData();
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [message, setMessage] = useState("");
 
   const handleAddPatient = (payload) => {
     const patient = addPatient(payload);
     setMessage(`${patient.name} was added to ${patient.room}.`);
+    setIsFormOpen(false);
   };
 
   return (
     <div className="page-stack">
       <PageHeader
+        actions={
+          <button
+            className="button button--primary"
+            onClick={() => setIsFormOpen(true)}
+            type="button"
+          >
+            + Add patient
+          </button>
+        }
         description="Create structured patient records for ward care tracking."
         eyebrow="Doctor"
         title="Patient management"
@@ -23,12 +35,18 @@ function PatientManagementPage() {
 
       {message ? <p className="success-banner">{message}</p> : null}
 
-      <section className="section-block">
-        <div className="section-block__header">
-          <h2>New patient</h2>
-        </div>
-        <PatientForm onSubmit={handleAddPatient} />
-      </section>
+      <FormModal
+        description="Add patient details, assignment, diagnosis, and care plan."
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        title="New patient"
+      >
+        <PatientForm
+          isFramed={false}
+          onCancel={() => setIsFormOpen(false)}
+          onSubmit={handleAddPatient}
+        />
+      </FormModal>
 
       <section className="section-block">
         <div className="section-block__header">

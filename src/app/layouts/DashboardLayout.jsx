@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "../../features/auth/useAuth.js";
 import { RoleBadge } from "../../shared/components/Badge.jsx";
 import { NAV_ITEMS, ROUTES } from "../../shared/constants/routes.js";
@@ -5,6 +6,7 @@ import { navigateTo } from "../hashRouter.js";
 
 function DashboardLayout({ activeRoute, children }) {
   const { user, logout } = useAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -54,9 +56,53 @@ function DashboardLayout({ activeRoute, children }) {
           <a className="topbar__brand" href={`#${ROUTES.dashboard}`}>
             Patient Care
           </a>
-          <div className="topbar__user">
-            <span>{user.name}</span>
-            <RoleBadge role={user.role} />
+          <div className="topbar__actions">
+            <div className="topbar__user">
+              <span>{user.name}</span>
+              <RoleBadge role={user.role} />
+            </div>
+            <button
+              className="button button--ghost topbar__logout"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+            <div className="topbar__menu">
+              <button
+                aria-controls="mobile-route-menu"
+                aria-expanded={isMenuOpen}
+                aria-label="Open page menu"
+                className="topbar__menu-button"
+                onClick={() => setIsMenuOpen((open) => !open)}
+                type="button"
+              >
+                &vellip;
+              </button>
+              {isMenuOpen && (
+                <nav
+                  aria-label="Mobile navigation"
+                  className="mobile-nav"
+                  id="mobile-route-menu"
+                >
+                  {visibleNavItems.map((item) => (
+                    <a
+                      aria-current={
+                        activeRoute === item.path ? "page" : undefined
+                      }
+                      className="mobile-nav__link"
+                      href={`#${item.path}`}
+                      key={item.path}
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <span className="nav-link__icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
           </div>
         </header>
         <main className="content-shell">{children}</main>

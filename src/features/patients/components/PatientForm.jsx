@@ -14,7 +14,7 @@ const initialForm = {
   status: "Stable",
 };
 
-function PatientForm({ onSubmit }) {
+function PatientForm({ isFramed = true, onCancel, onSubmit }) {
   const [form, setForm] = useState(initialForm);
 
   const updateField = (event) => {
@@ -29,7 +29,10 @@ function PatientForm({ onSubmit }) {
   };
 
   return (
-    <form className="panel form-grid" onSubmit={handleSubmit}>
+    <form
+      className={`form-grid ${isFramed ? "panel" : "form-grid--flush"}`}
+      onSubmit={handleSubmit}
+    >
       <label>
         Patient name
         <input
@@ -137,6 +140,11 @@ function PatientForm({ onSubmit }) {
       </label>
 
       <div className="form-grid__actions">
+        {onCancel ? (
+          <button className="button button--ghost" onClick={onCancel} type="button">
+            Cancel
+          </button>
+        ) : null}
         <button className="button button--primary" type="submit">
           Save patient
         </button>

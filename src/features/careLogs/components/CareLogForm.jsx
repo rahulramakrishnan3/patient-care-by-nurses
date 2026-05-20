@@ -17,7 +17,7 @@ const initialForm = {
   temperature: "",
 };
 
-function CareLogForm({ onSubmit, patients }) {
+function CareLogForm({ isFramed = true, onCancel, onSubmit, patients }) {
   const [form, setForm] = useState(initialForm);
   const selectedPatientId = form.patientId || patients[0]?.id || "";
 
@@ -60,7 +60,10 @@ function CareLogForm({ onSubmit, patients }) {
   };
 
   return (
-    <form className="panel form-grid" onSubmit={handleSubmit}>
+    <form
+      className={`form-grid ${isFramed ? "panel" : "form-grid--flush"}`}
+      onSubmit={handleSubmit}
+    >
       <label>
         Patient
         <select
@@ -210,6 +213,11 @@ function CareLogForm({ onSubmit, patients }) {
       </label>
 
       <div className="form-grid__actions">
+        {onCancel ? (
+          <button className="button button--ghost" onClick={onCancel} type="button">
+            Cancel
+          </button>
+        ) : null}
         <button
           className="button button--primary"
           disabled={!patients.length}
