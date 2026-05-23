@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { navigateTo } from "../../../app/hashRouter.js";
+import DemoDataHelper from "../../../shared/components/DemoDataHelper.jsx";
 import { ROUTES } from "../../../shared/constants/routes.js";
 import { useAuth } from "../useAuth.js";
 
@@ -70,6 +71,8 @@ function LoginPage() {
       <p className="auth-switch">
         New account? <a href={`#${ROUTES.signup}`}>Create one</a>
       </p>
+
+      <DemoDataHelper />
     </div>
   );
 }
