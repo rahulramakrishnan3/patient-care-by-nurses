@@ -3,7 +3,9 @@ import "./DemoDataHelper.css";
 
 function DemoDataHelper() {
   const handleSeed = () => {
-    if (window.confirm("This will populate the app with test data. Continue?")) {
+    if (
+      window.confirm("This will populate the app with test data. Continue?")
+    ) {
       seedDummyData();
     }
   };
@@ -35,9 +37,11 @@ function DemoDataHelper() {
         </button>
       </div>
       <p className="demo-helper__hint">
-        <strong>Doctor:</strong> <code>dr.smith@hospital.com</code> / <code>password123</code>
+        <strong>Doctor:</strong> <code>dr.smith@hospital.com</code> /{" "}
+        <code>password123</code>
         <br />
-        <strong>Nurse:</strong> <code>nurse.sarah@hospital.com</code> / <code>password123</code>
+        <strong>Nurse:</strong> <code>nurse.sarah@hospital.com</code> /{" "}
+        <code>password123</code>
       </p>
     </div>
   );
