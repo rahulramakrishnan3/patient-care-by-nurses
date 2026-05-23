@@ -1,12 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
 import { ROLES } from "../../shared/constants/roles.js";
 import { createId } from "../../shared/utils/id.js";
-import { initialPatients } from "../patients/patientData.js";
 import { CareDataContext } from "./careDataContext.js";
-import { initialCareLogs } from "./careLogData.js";
 
 const PATIENTS_KEY = "patient-care-patients";
 const CARE_LOGS_KEY = "patient-care-logs";
+const LEGACY_PATIENT_IDS = new Set([
+  "patient-1001",
+  "patient-1002",
+  "patient-1003",
+]);
+const LEGACY_CARE_LOG_IDS = new Set(["log-2001", "log-2002", "log-2003"]);
 
 function readJson(key, fallback) {
   try {
@@ -21,6 +25,17 @@ function writeJson(key, value) {
   window.localStorage.setItem(key, JSON.stringify(value));
 }
 
+function readStoredCollection(key, legacyIds) {
+  const records = readJson(key, []);
+  const dynamicRecords = records.filter((record) => !legacyIds.has(record.id));
+
+  if (dynamicRecords.length !== records.length) {
+    writeJson(key, dynamicRecords);
+  }
+
+  return dynamicRecords;
+}
+
 function sortByRecordedAt(logs) {
   return [...logs].sort(
     (left, right) => new Date(right.recordedAt) - new Date(left.recordedAt),
@@ -29,10 +44,10 @@ function sortByRecordedAt(logs) {
 
 export function CareDataProvider({ children }) {
   const [patients, setPatients] = useState(() =>
-    readJson(PATIENTS_KEY, initialPatients),
+    readStoredCollection(PATIENTS_KEY, LEGACY_PATIENT_IDS),
   );
   const [careLogs, setCareLogs] = useState(() =>
-    sortByRecordedAt(readJson(CARE_LOGS_KEY, initialCareLogs)),
+    sortByRecordedAt(readStoredCollection(CARE_LOGS_KEY, LEGACY_CARE_LOG_IDS)),
   );
 
   const persistPatients = useCallback((updater) => {

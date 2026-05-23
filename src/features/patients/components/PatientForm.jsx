@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ROLES } from "../../../shared/constants/roles.js";
 
 const initialForm = {
   age: "",
@@ -14,8 +15,15 @@ const initialForm = {
   status: "Stable",
 };
 
-function PatientForm({ isFramed = true, onCancel, onSubmit }) {
-  const [form, setForm] = useState(initialForm);
+function PatientForm({ currentUser, isFramed = true, onCancel, onSubmit, users = [] }) {
+  const doctors = users.filter((user) => user.role === ROLES.DOCTOR);
+  const nurses = users.filter((user) => user.role === ROLES.NURSE);
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    attendingDoctor:
+      currentUser?.role === ROLES.DOCTOR ? currentUser.name : doctors[0]?.name ?? "",
+    assignedNurse: nurses[0]?.name ?? "",
+  }));
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -25,7 +33,11 @@ function PatientForm({ isFramed = true, onCancel, onSubmit }) {
   const handleSubmit = (event) => {
     event.preventDefault();
     onSubmit(form);
-    setForm(initialForm);
+    setForm((current) => ({
+      ...initialForm,
+      assignedNurse: current.assignedNurse,
+      attendingDoctor: current.attendingDoctor,
+    }));
   };
 
   return (
@@ -110,23 +122,41 @@ function PatientForm({ isFramed = true, onCancel, onSubmit }) {
       </label>
       <label>
         Assigned nurse
-        <input
+        <select
+          disabled={!nurses.length}
           name="assignedNurse"
           onChange={updateField}
           required
-          type="text"
           value={form.assignedNurse}
-        />
+        >
+          <option value="">
+            {nurses.length ? "Select nurse" : "No nurses registered"}
+          </option>
+          {nurses.map((nurse) => (
+            <option key={nurse.id} value={nurse.name}>
+              {nurse.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
         Attending doctor
-        <input
+        <select
+          disabled={!doctors.length}
           name="attendingDoctor"
           onChange={updateField}
           required
-          type="text"
           value={form.attendingDoctor}
-        />
+        >
+          <option value="">
+            {doctors.length ? "Select doctor" : "No doctors registered"}
+          </option>
+          {doctors.map((doctor) => (
+            <option key={doctor.id} value={doctor.name}>
+              {doctor.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="form-grid__wide">
         Care plan
@@ -145,7 +175,11 @@ function PatientForm({ isFramed = true, onCancel, onSubmit }) {
             Cancel
           </button>
         ) : null}
-        <button className="button button--primary" type="submit">
+        <button
+          className="button button--primary"
+          disabled={!doctors.length || !nurses.length}
+          type="submit"
+        >
           Save patient
         </button>
       </div>

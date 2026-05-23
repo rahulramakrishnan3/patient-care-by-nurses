@@ -3,25 +3,12 @@ import { navigateTo } from "../../../app/hashRouter.js";
 import { ROUTES } from "../../../shared/constants/routes.js";
 import { useAuth } from "../useAuth.js";
 
-const demoAccounts = [
-  {
-    label: "Doctor demo",
-    email: "doctor@care.local",
-    password: "Doctor@123",
-  },
-  {
-    label: "Nurse demo",
-    email: "nurse@care.local",
-    password: "Nurse@123",
-  },
-];
-
 function LoginPage() {
   const { login } = useAuth();
   const [error, setError] = useState("");
   const [form, setForm] = useState({
-    email: "doctor@care.local",
-    password: "Doctor@123",
+    email: "",
+    password: "",
   });
 
   const updateField = (event) => {
@@ -79,19 +66,6 @@ function LoginPage() {
           Log in
         </button>
       </form>
-
-      <div className="quick-login">
-        {demoAccounts.map((account) => (
-          <button
-            className="button button--ghost"
-            key={account.email}
-            onClick={() => setForm(account)}
-            type="button"
-          >
-            {account.label}
-          </button>
-        ))}
-      </div>
 
       <p className="auth-switch">
         New account? <a href={`#${ROUTES.signup}`}>Create one</a>

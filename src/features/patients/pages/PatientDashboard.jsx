@@ -60,13 +60,20 @@ function PatientDashboard() {
           </div>
 
           <div className="patient-grid">
-            {visiblePatients.map((patient) => (
-              <PatientCard
-                key={patient.id}
-                patient={patient}
-                primaryAction={user.role === ROLES.NURSE ? "log" : "history"}
-              />
-            ))}
+            {visiblePatients.length ? (
+              visiblePatients.map((patient) => (
+                <PatientCard
+                  key={patient.id}
+                  patient={patient}
+                  primaryAction={user.role === ROLES.NURSE ? "log" : "history"}
+                />
+              ))
+            ) : (
+              <div className="empty-state empty-state--small">
+                <h2>No patients yet</h2>
+                <p>Patient records will appear here after they are added.</p>
+              </div>
+            )}
           </div>
         </div>
 

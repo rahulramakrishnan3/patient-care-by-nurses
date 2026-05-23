@@ -1,25 +1,8 @@
-import { ROLES } from "../../shared/constants/roles.js";
 import { createId } from "../../shared/utils/id.js";
 
 const USERS_KEY = "patient-care-users";
 const SESSION_KEY = "patient-care-session";
-
-const defaultUsers = [
-  {
-    email: "doctor@care.local",
-    id: "user-doctor-demo",
-    name: "Dr. Asha Mehta",
-    password: "Doctor@123",
-    role: ROLES.DOCTOR,
-  },
-  {
-    email: "nurse@care.local",
-    id: "user-nurse-demo",
-    name: "Nisha Rao",
-    password: "Nurse@123",
-    role: ROLES.NURSE,
-  },
-];
+const LEGACY_DEMO_USER_IDS = new Set(["user-doctor-demo", "user-nurse-demo"]);
 
 function readJson(key, fallback) {
   try {
@@ -35,14 +18,14 @@ function writeJson(key, value) {
 }
 
 function getUsers() {
-  const users = readJson(USERS_KEY, null);
+  const users = readJson(USERS_KEY, []);
+  const dynamicUsers = users.filter((user) => !LEGACY_DEMO_USER_IDS.has(user.id));
 
-  if (users?.length) {
-    return users;
+  if (dynamicUsers.length !== users.length) {
+    writeJson(USERS_KEY, dynamicUsers);
   }
 
-  writeJson(USERS_KEY, defaultUsers);
-  return defaultUsers;
+  return dynamicUsers;
 }
 
 function publicUser(user) {
@@ -58,7 +41,7 @@ function encodePart(value) {
   return window.btoa(JSON.stringify(value)).replaceAll("=", "");
 }
 
-function createDemoJwt(user) {
+function createLocalJwt(user) {
   const now = Date.now();
   const header = { alg: "HS256", typ: "JWT" };
   const payload = {
@@ -70,12 +53,12 @@ function createDemoJwt(user) {
     sub: user.id,
   };
 
-  return `${encodePart(header)}.${encodePart(payload)}.demo-signature`;
+  return `${encodePart(header)}.${encodePart(payload)}.local-signature`;
 }
 
 function saveSession(user) {
   const session = {
-    token: createDemoJwt(user),
+    token: createLocalJwt(user),
     user: publicUser(user),
   };
 
@@ -84,6 +67,10 @@ function saveSession(user) {
 }
 
 export const authService = {
+  getUsers() {
+    return getUsers().map(publicUser);
+  },
+
   getSession() {
     return readJson(SESSION_KEY, null);
   },

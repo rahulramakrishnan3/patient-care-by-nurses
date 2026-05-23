@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "../../auth/useAuth.js";
 import { useCareData } from "../../careLogs/useCareData.js";
 import PageHeader from "../../../shared/components/PageHeader.jsx";
 import { StatusBadge } from "../../../shared/components/Badge.jsx";
@@ -6,6 +7,7 @@ import FormModal from "../../../shared/components/FormModal.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 
 function PatientManagementPage() {
+  const { user, users } = useAuth();
   const { addPatient, patients } = useCareData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,9 +44,11 @@ function PatientManagementPage() {
         title="New patient"
       >
         <PatientForm
+          currentUser={user}
           isFramed={false}
           onCancel={() => setIsFormOpen(false)}
           onSubmit={handleAddPatient}
+          users={users}
         />
       </FormModal>
 
@@ -64,20 +68,26 @@ function PatientManagementPage() {
               </tr>
             </thead>
             <tbody>
-              {patients.map((patient) => (
-                <tr key={patient.id}>
-                  <td>
-                    <strong>{patient.name}</strong>
-                    <span>{patient.age} years</span>
-                  </td>
-                  <td>{patient.room}</td>
-                  <td>{patient.diagnosis}</td>
-                  <td>{patient.assignedNurse}</td>
-                  <td>
-                    <StatusBadge status={patient.status} />
-                  </td>
+              {patients.length ? (
+                patients.map((patient) => (
+                  <tr key={patient.id}>
+                    <td>
+                      <strong>{patient.name}</strong>
+                      <span>{patient.age} years</span>
+                    </td>
+                    <td>{patient.room}</td>
+                    <td>{patient.diagnosis}</td>
+                    <td>{patient.assignedNurse}</td>
+                    <td>
+                      <StatusBadge status={patient.status} />
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5">No patient records yet.</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

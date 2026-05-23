@@ -4,6 +4,7 @@ import { authService } from "./authService.js";
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => authService.getSession());
+  const [users, setUsers] = useState(() => authService.getUsers());
 
   const value = useMemo(
     () => ({
@@ -19,12 +20,14 @@ export function AuthProvider({ children }) {
       signup(payload) {
         const nextSession = authService.signup(payload);
         setSession(nextSession);
+        setUsers(authService.getUsers());
         return nextSession;
       },
       token: session?.token ?? null,
       user: session?.user ?? null,
+      users,
     }),
-    [session],
+    [session, users],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
