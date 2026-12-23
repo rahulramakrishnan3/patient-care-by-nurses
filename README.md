@@ -1,74 +1,412 @@
 # Patient Care by Nurses
 
-Patient Care is a React/Vite application with an Express, MongoDB, and Mongoose API.
+A web application for managing ward patients, reviewing vital signs, and
+recording daily care reports. It is built with React and Vite on the frontend,
+and Express, MongoDB, and Mongoose on the backend.
 
-## Project layout
+> **Important:** This project is a development/demo application, not a
+> production clinical-record system. Do not enter real patient information until
+> you have implemented appropriate security, privacy, access auditing, backups,
+> and regulatory requirements for your environment. The app does not replace
+> clinical judgement.
+
+## Contents
+
+- [Features](#features)
+- [Roles and access](#roles-and-access)
+- [Project structure](#project-structure)
+- [Requirements](#requirements)
+- [Local setup](#local-setup)
+- [Using the application](#using-the-application)
+- [Development seed data](#development-seed-data)
+- [API reference](#api-reference)
+- [Scripts](#scripts)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+
+## Features
+
+- User signup and login with JWT-based authentication.
+- Doctor and Nurse roles, with role and patient-assignment checks on the API.
+- Doctor patient management:
+  - Create a patient record.
+  - Search the patient list by name, room, condition, diagnosis, assigned
+    nurse, attending doctor, risk level, or status.
+  - Browse results with pagination (10 rows per page in management).
+  - Open patient details and edit demographics, diagnosis, assignments, risk,
+    status, and care plan.
+- Patient dashboard:
+  - Overview cards for active patients, today's reports, follow-ups, and
+    high-risk patients.
+  - Search patients and browse cards with pagination (6 cards per page).
+- Patient detail page:
+  - Review the patient's care plan, assignments, current status, and latest
+    vitals.
+  - Review the patient's report timeline.
+  - Add a new report with vital signs, care activities, notes, alert level, and
+    doctor follow-up status.
+- Care history with patient filtering and a chronological report timeline.
+- MongoDB persistence for users, patients, and care reports.
+- A development seed command to create demo accounts and sample records.
+
+Search and pagination currently happen in the frontend over the patient
+collection returned by the API. The API itself returns the complete collection
+permitted for the signed-in user.
+
+## Current limitations
+
+- Care reports can be created and viewed, but not edited or deleted.
+- There is no patient/user deletion, password reset, or in-app user
+  administration workflow.
+- Signup lets users choose Doctor or Nurse; see the production warning below.
+- Search and pagination are client-side, not database/API pagination.
+
+## Roles and access
+
+| Action | Doctor | Nurse |
+| --- | --- | --- |
+| View dashboard and reports | All ward patients | Patients assigned to that nurse |
+| Search and paginate dashboard patients | Yes | Yes, assigned patients only |
+| Create or edit patient records | Yes | No |
+| View patient details | All patients | Assigned patients only |
+| Add a patient care report | Yes | Assigned patients only |
+| View patient-management directory | Yes | No |
+
+Public signup currently allows the registrant to select either role, including
+Doctor. This preserves the current app behavior, but it is **not appropriate for
+production** because anyone can register with elevated permissions. Restrict
+Doctor account provisioning before deployment.
+
+## Project structure
 
 ```text
-backend/
-  config/          MongoDB connection
-  controllers/     Auth, users, patients, and care-log request handlers
-  middleware/      JWT authentication, role checks, and error responses
-  models/          Mongoose User, Patient, and CareLog models
-  routes/          API route definitions
-  utils/           JWT helpers
-  server.js        Express entry point
-frontend/
-  public/
-  src/
-  index.html
-  package.json
-  vite.config.js
+patient-care-by-nurses/
+├── backend/
+│   ├── config/             MongoDB connection
+│   ├── controllers/        Auth, user, patient, and care-log handlers
+│   ├── middleware/         JWT auth, role checks, and error handling
+│   ├── models/             User, Patient, and CareLog Mongoose models
+│   ├── routes/             Express API routes
+│   ├── utils/              JWT helper
+│   ├── .env.example        Backend configuration template
+│   ├── package.json
+│   ├── seed.js             Non-destructive development data seed
+│   └── server.js           Express entry point
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/            Hash routing, layouts, and route protection
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── careLogs/
+│   │   │   └── patients/
+│   │   └── shared/         Components, hooks, constants, and API client
+│   ├── .env.example        Frontend API URL template
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js      Vite dev server and API proxy
+├── .gitignore
+├── DUMMY_DATA.md
+└── README.md
 ```
 
-The frontend is a standalone Vite app under `frontend/`, and the backend is a
-standalone Node/Express app under `backend/`.
+The frontend uses hash routes, so application pages appear after `#` in the
+address bar (for example `/#/dashboard`).
+
+## Requirements
+
+- Node.js 20.19 or newer (Node.js 22 LTS or newer recommended).
+- npm.
+- MongoDB Community Server running locally, or a MongoDB Atlas database.
 
 ## Local setup
 
-1. Install MongoDB locally or create a MongoDB Atlas database.
-2. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI` and a
-   long, private `JWT_SECRET`.
-3. Install API dependencies and seed development data:
+### 1. Configure MongoDB and the API
 
-   ```sh
-   npm --prefix backend install
-   npm --prefix backend run seed
-   ```
+From the repository root, copy the backend environment template:
 
-4. Start the API:
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
 
-   ```sh
-   npm --prefix backend run dev
-   ```
+Edit `backend\.env` and set:
 
-5. In another terminal, start the frontend:
+- `MONGO_URI`: your MongoDB connection string.
+- `JWT_SECRET`: a long, unique secret. Do not use the example placeholder.
+- `PORT`: API port (defaults to `5000`).
+- `CLIENT_ORIGIN`: frontend origin allowed by CORS (defaults to
+  `http://localhost:5173`).
 
-   ```sh
-   npm --prefix frontend run dev
-   ```
+For local MongoDB, the example URI is:
 
-The Vite development server proxies `/api` requests to `http://localhost:5000`.
-The health endpoint is `GET /api/health`.
+```text
+mongodb://127.0.0.1:27017/patient-care
+```
 
-## API
+For MongoDB Atlas, use the connection string provided by Atlas, ensure your
+current IP is allowed in the cluster network settings, and URL-encode special
+characters in the database username or password.
 
-- `POST /api/auth/signup` and `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/users`
-- `GET|POST /api/patients`, `GET /api/patients/:patientId`, and
-  `PATCH /api/patients/:patientId` (Doctor only)
-- `GET|POST /api/care-logs`
+Install backend dependencies and add the sample records:
 
-Protected endpoints require `Authorization: Bearer <token>`. Patient creation is
-restricted to Doctor accounts. Nurse patient and care-log access is restricted
-to records assigned to that nurse.
+```powershell
+Push-Location backend
+npm install
+npm run seed
+Pop-Location
+```
 
-Public signup currently preserves the frontend's role selector, including
-Doctor. For a deployed system, restrict Doctor account creation to an
-administrator or another trusted provisioning process.
+Start the API in its own terminal:
 
-## Development seed accounts
+```powershell
+Set-Location backend
+npm run dev
+```
 
-Run `npm --prefix backend run seed`; the credentials and sample records are in
-[DUMMY_DATA.md](./DUMMY_DATA.md). The seed is non-destructive and idempotent.
+The API connects to MongoDB before it starts listening. Keep this terminal
+running.
+
+### 2. Configure and start the frontend
+
+The frontend defaults to the Vite `/api` proxy, so no frontend environment file
+is needed for local development. The optional `frontend\.env.example` contains
+`VITE_API_URL=/api`.
+
+In another terminal, install dependencies and start Vite:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (normally
+`http://localhost:5173`). The frontend proxies API requests to
+`http://localhost:5000`.
+
+### 3. Sign in
+
+After running the seed command, use either development account:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Doctor | `dr.smith@hospital.com` | `password123` |
+| Nurse | `nurse.sarah@hospital.com` | `password123` |
+
+Change these credentials before any shared or deployed use. Running the seed
+command again resets the passwords for these two sample accounts to
+`password123`.
+
+## Using the application
+
+### Sign up and log in
+
+Use the Signup page to create an account with a name, email, password (at least
+6 characters), and role. Use Login to return to an existing account. The
+frontend stores the returned JWT session in browser local storage; use **Log
+out** to remove it from this browser.
+
+### Dashboard
+
+The dashboard shows ward summary counts and patient cards. Search by patient
+name, room, condition, diagnosis, assignment, risk, or status. Use **Previous**
+and **Next** to browse the results. Nurses see only their assigned patients.
+Select **Patient details** on a card to open that patient's record.
+
+### Manage patients (Doctor)
+
+Choose **Patients** in the navigation. Select **Add patient** to enter
+demographics, condition, diagnosis, risk, current status, nurse and doctor
+assignments, and care plan. Use the search field and page controls to find
+existing records. Select a patient's name to open the detail page and **Edit
+details** to make changes.
+
+### Patient details and reports
+
+Patient details include demographics, condition, diagnosis, risk, assignments,
+care plan, latest vital signs, and report history.
+
+- Doctors can edit patient details.
+- Doctors can add reports for ward patients.
+- Nurses can add reports only for patients assigned to them.
+- Saving a report adds it to the timeline and updates the patient's current
+  status and latest vitals.
+
+A report captures recorded time, blood pressure, pulse, temperature, oxygen
+saturation, alert level, medication, meals, hygiene, mobility, notes, and
+whether doctor follow-up is needed. Temperature is entered in Fahrenheit in the
+current form.
+
+### Care log and history
+
+Use **Care log** to create a report for an authorized patient. Use **History**
+to review reports chronologically and filter by patient. Care report authorship
+is recorded by the API based on the authenticated user; it is not trusted from
+the browser request.
+
+## Development seed data
+
+The seed command creates or updates two sample users, adds one sample patient
+if it is not already present, and adds one sample report if it is not already
+present. It is non-destructive: it does not clear other database records.
+
+```powershell
+Set-Location backend
+npm run seed
+```
+
+See [DUMMY_DATA.md](./DUMMY_DATA.md) for seed account details. The old
+browser-local-storage demo seeder has been removed; demo data now belongs in
+MongoDB.
+
+## API reference
+
+All paths are relative to the API origin, normally `http://localhost:5000`.
+
+### Health
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | No | API status and MongoDB connection state |
+
+### Authentication and users
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/signup` | No | Create an account and return a JWT session |
+| `POST` | `/api/auth/login` | No | Verify credentials and return a JWT session |
+| `GET` | `/api/auth/me` | Yes | Return the current account |
+| `GET` | `/api/users` | Doctor | List users for patient assignment forms |
+
+Signup expects JSON with `name`, `email`, `password`, and `role` (`Doctor` or
+`Nurse`). Passwords are hashed by the API and are never returned in user
+responses. Login expects `email` and `password`. Both endpoints return a
+session with a JWT token and public user details.
+
+Example login request:
+
+```json
+{
+  "email": "dr.smith@hospital.com",
+  "password": "password123"
+}
+```
+
+### Patients
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/patients` | Yes | List all patients for Doctors; assigned patients for Nurses |
+| `POST` | `/api/patients` | Doctor | Create a patient |
+| `GET` | `/api/patients/:patientId` | Yes | Read an authorized patient |
+| `PATCH` | `/api/patients/:patientId` | Doctor | Update editable patient details |
+
+Patient records include `name`, `age`, `gender`, `room`, `condition`,
+`diagnosis`, `riskLevel`, `status`, `assignedNurse`, `attendingDoctor`,
+`carePlan`, and `lastVitals`.
+
+### Care reports
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/care-logs` | Yes | List reports for authorized patients |
+| `POST` | `/api/care-logs` | Yes | Add a report to an authorized patient's record |
+
+Example request body for a new report (the API fills in author fields):
+
+```json
+{
+  "patientId": "PATIENT_MONGODB_OBJECT_ID",
+  "recordedAt": "2026-01-01T10:00:00.000Z",
+  "alertLevel": "Stable",
+  "followUpNeeded": false,
+  "vitals": {
+    "bloodPressure": "120/80",
+    "pulse": 72,
+    "temperature": 98.6,
+    "oxygen": 98
+  },
+  "activities": {
+    "medication": "Medication administered",
+    "meals": "Meal completed",
+    "hygiene": "Assisted with hygiene",
+    "mobility": "Walked with assistance"
+  },
+  "notes": "Patient comfortable; no new concerns."
+}
+```
+
+Protected API requests require this header:
+
+```text
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+## Scripts
+
+Run each command from its application directory.
+
+### Frontend (`frontend/`)
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create the production build in `frontend/dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+
+### Backend (`backend/`)
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start/restart the API with Node watch mode |
+| `npm start` | Start the API |
+| `npm run seed` | Add or update the development seed records |
+
+## Configuration
+
+### Backend environment (`backend/.env`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `MONGO_URI` | Yes | — | MongoDB connection string |
+| `JWT_SECRET` | Yes | — | Secret used to sign and verify JWTs |
+| `JWT_EXPIRES_IN` | No | `12h` | Token lifetime |
+| `PORT` | No | `5000` | API listening port |
+| `CLIENT_ORIGIN` | No | `http://localhost:5173` | Allowed browser origin for CORS |
+
+### Frontend environment (`frontend/.env`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | No | `/api` | API base URL used by the frontend |
+
+Do not commit either `.env` file. The `.env.example` files contain placeholders,
+not deployable secrets.
+
+## Deployment notes
+
+The repository does not include production hosting or database migration
+configuration. For a deployment, build the frontend and host its static output
+from `frontend/dist/`, run the backend as a separate service, and configure
+`VITE_API_URL` to point to the deployed API. Set `CLIENT_ORIGIN` to the exact
+frontend origin and configure a production MongoDB URI and strong secrets. Do
+not run the development seed command in production.
+
+## Troubleshooting
+
+- **API exits with `MONGO_URI is required` or `JWT_SECRET is required`:**
+  check that `backend/.env` exists and has both values.
+- **MongoDB connection fails:** ensure MongoDB is running, verify the URI and
+  credentials, and check Atlas network access if using Atlas.
+- **The UI says it cannot reach the server:** keep the backend running and
+  check that it is listening on port `5000`; keep the frontend Vite server
+  running separately.
+- **CORS errors:** set `CLIENT_ORIGIN` to the exact frontend origin, including
+  port, then restart the backend.
+- **A Nurse cannot find a patient:** the Nurse can only access records whose
+  `assignedNurse` matches that user's name.
+- **Doctor assignment lists are empty:** register at least one Nurse and one
+  Doctor, then reload the Doctor's page.
+- **Demo login fails:** run `npm run seed` from `backend/` and use the exact
+  sample email and password listed above.
