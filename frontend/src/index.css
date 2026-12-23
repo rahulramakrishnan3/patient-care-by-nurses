@@ -528,6 +528,28 @@
     @apply rounded-xl bg-white p-4 shadow-sm;
   }
 
+  .patient-list-controls {
+    @apply grid gap-3 rounded-xl bg-white p-4 shadow-sm;
+  }
+
+  .patient-list-controls__search {
+    @apply max-w-xl;
+  }
+
+  .patient-list-controls__footer,
+  .pagination {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .patient-list-controls__footer p,
+  .pagination span {
+    @apply text-sm text-slate-500;
+  }
+
+  .pagination {
+    @apply justify-end;
+  }
+
   .timeline {
     @apply m-0 grid list-none gap-3 p-0;
   }

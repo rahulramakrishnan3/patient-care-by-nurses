@@ -6,10 +6,22 @@ import { StatusBadge } from "../../../shared/components/Badge.jsx";
 import FormModal from "../../../shared/components/FormModal.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 import { ROUTES } from "../../../shared/constants/routes.js";
+import PatientSearchPagination from "../../../shared/components/PatientSearchPagination.jsx";
+import { usePatientSearchPagination } from "../../../shared/hooks/usePatientSearchPagination.js";
 
 function PatientManagementPage() {
   const { user, users } = useAuth();
   const { addPatient, patients } = useCareData();
+  const {
+    currentPage,
+    filteredPatients,
+    onSearchChange,
+    pagePatients,
+    pageSize,
+    searchTerm,
+    setPage,
+    totalPages,
+  } = usePatientSearchPagination(patients, 10);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -67,6 +79,15 @@ function PatientManagementPage() {
         <div className="section-block__header">
           <h2>Patient records</h2>
         </div>
+        <PatientSearchPagination
+          currentPage={currentPage}
+          onPageChange={setPage}
+          onSearchChange={onSearchChange}
+          pageSize={pageSize}
+          searchTerm={searchTerm}
+          totalPages={totalPages}
+          totalResults={filteredPatients.length}
+        />
         <div className="table-wrap">
           <table>
             <thead>
@@ -79,8 +100,8 @@ function PatientManagementPage() {
               </tr>
             </thead>
             <tbody>
-              {patients.length ? (
-                patients.map((patient) => (
+              {pagePatients.length ? (
+                pagePatients.map((patient) => (
                   <tr key={patient.id}>
                     <td>
                       <strong>
@@ -98,6 +119,10 @@ function PatientManagementPage() {
                     </td>
                   </tr>
                 ))
+              ) : patients.length ? (
+                <tr>
+                  <td colSpan="5">No matching patients found.</td>
+                </tr>
               ) : (
                 <tr>
                   <td colSpan="5">No patient records yet.</td>

@@ -7,12 +7,24 @@ import StatCard from "../../../shared/components/StatCard.jsx";
 import { ROLES } from "../../../shared/constants/roles.js";
 import { ROUTES } from "../../../shared/constants/routes.js";
 import { isSameDay } from "../../../shared/utils/date.js";
+import PatientSearchPagination from "../../../shared/components/PatientSearchPagination.jsx";
+import { usePatientSearchPagination } from "../../../shared/hooks/usePatientSearchPagination.js";
 import PatientCard from "../components/PatientCard.jsx";
 
 function PatientDashboard() {
   const { user } = useAuth();
   const { careLogs, getVisiblePatients, patients } = useCareData();
   const visiblePatients = getVisiblePatients(user);
+  const {
+    currentPage,
+    filteredPatients,
+    onSearchChange,
+    pagePatients,
+    pageSize,
+    searchTerm,
+    setPage,
+    totalPages,
+  } = usePatientSearchPagination(visiblePatients, 6);
   const todayLogs = careLogs.filter((log) => isSameDay(log.recordedAt));
   const reviewCount = careLogs.filter((log) => log.followUpNeeded).length;
   const highRiskCount = patients.filter(
@@ -59,14 +71,28 @@ function PatientDashboard() {
             <a href={`#${ROUTES.history}`}>History</a>
           </div>
 
+          <PatientSearchPagination
+            currentPage={currentPage}
+            onPageChange={setPage}
+            onSearchChange={onSearchChange}
+            pageSize={pageSize}
+            searchTerm={searchTerm}
+            totalPages={totalPages}
+            totalResults={filteredPatients.length}
+          />
           <div className="patient-grid">
-            {visiblePatients.length ? (
-              visiblePatients.map((patient) => (
+            {pagePatients.length ? (
+              pagePatients.map((patient) => (
                 <PatientCard
                   key={patient.id}
                   patient={patient}
                 />
               ))
+            ) : visiblePatients.length ? (
+              <div className="empty-state empty-state--small">
+                <h2>No matching patients</h2>
+                <p>Try a different name, room, diagnosis, or nurse.</p>
+              </div>
             ) : (
               <div className="empty-state empty-state--small">
                 <h2>No patients yet</h2>
