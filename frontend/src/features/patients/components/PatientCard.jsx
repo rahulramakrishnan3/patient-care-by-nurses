@@ -1,10 +1,7 @@
 import { StatusBadge } from "../../../shared/components/Badge.jsx";
 import { ROUTES } from "../../../shared/constants/routes.js";
 
-function PatientCard({ patient, primaryAction }) {
-  const actionPath = primaryAction === "log" ? ROUTES.logEntry : ROUTES.history;
-  const actionLabel = primaryAction === "log" ? "Add care log" : "View history";
-
+function PatientCard({ patient }) {
   return (
     <article className="patient-card">
       <div className="patient-card__top">
@@ -42,8 +39,11 @@ function PatientCard({ patient, primaryAction }) {
         <span>Risk: {patient.riskLevel}</span>
       </div>
 
-      <a className="button button--secondary" href={`#${actionPath}`}>
-        {actionLabel}
+      <a
+        className="button button--secondary"
+        href={`#${ROUTES.patientDetail(patient.id)}`}
+      >
+        Patient details
       </a>
     </article>
   );

@@ -5,6 +5,7 @@ import { useAuth } from "../features/auth/useAuth.js";
 import CareLogEntryPage from "../features/careLogs/pages/CareLogEntryPage.jsx";
 import HistoryPage from "../features/careLogs/pages/HistoryPage.jsx";
 import PatientDashboard from "../features/patients/pages/PatientDashboard.jsx";
+import PatientDetailPage from "../features/patients/pages/PatientDetailPage.jsx";
 import PatientManagementPage from "../features/patients/pages/PatientManagementPage.jsx";
 import AccessDenied from "../shared/components/AccessDenied.jsx";
 import RoleGate from "../shared/components/RoleGate.jsx";
@@ -73,6 +74,17 @@ export function AppRoutes() {
     [ROUTES.logEntry]: <CareLogEntryPage />,
     [ROUTES.history]: <HistoryPage />,
   };
+
+  const patientDetailMatch = route.match(/^\/patients\/([^/]+)$/);
+  if (patientDetailMatch) {
+    return (
+      <DashboardLayout activeRoute={ROUTES.patients}>
+        <PatientDetailPage
+          patientId={decodeURIComponent(patientDetailMatch[1])}
+        />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout activeRoute={route}>

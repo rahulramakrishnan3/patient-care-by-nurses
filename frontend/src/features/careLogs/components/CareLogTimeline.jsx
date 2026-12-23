@@ -2,7 +2,7 @@ import { StatusBadge } from "../../../shared/components/Badge.jsx";
 import { formatDateTime } from "../../../shared/utils/date.js";
 import { useCareData } from "../useCareData.js";
 
-function CareLogTimeline({ compact = false, logs }) {
+function CareLogTimeline({ compact = false, logs, patient: knownPatient }) {
   const { getPatientById } = useCareData();
 
   if (!logs.length) {
@@ -17,7 +17,10 @@ function CareLogTimeline({ compact = false, logs }) {
   return (
     <ol className={compact ? "timeline timeline--compact" : "timeline"}>
       {logs.map((log) => {
-        const patient = getPatientById(log.patientId);
+        const patient =
+          knownPatient?.id === log.patientId
+            ? knownPatient
+            : getPatientById(log.patientId);
 
         return (
           <li className="timeline-item" key={log.id}>

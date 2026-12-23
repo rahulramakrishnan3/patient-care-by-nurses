@@ -15,14 +15,27 @@ const initialForm = {
   status: "Stable",
 };
 
-function PatientForm({ currentUser, isFramed = true, onCancel, onSubmit, users = [] }) {
+function PatientForm({
+  currentUser,
+  initialPatient,
+  isFramed = true,
+  onCancel,
+  onSubmit,
+  submitLabel = "Save patient",
+  users = [],
+}) {
   const doctors = users.filter((user) => user.role === ROLES.DOCTOR);
   const nurses = users.filter((user) => user.role === ROLES.NURSE);
   const [form, setForm] = useState(() => ({
     ...initialForm,
+    ...initialPatient,
+    age: initialPatient ? String(initialPatient.age) : "",
     attendingDoctor:
-      currentUser?.role === ROLES.DOCTOR ? currentUser.name : doctors[0]?.name ?? "",
-    assignedNurse: nurses[0]?.name ?? "",
+      initialPatient?.attendingDoctor ??
+      (currentUser?.role === ROLES.DOCTOR
+        ? currentUser.name
+        : doctors[0]?.name ?? ""),
+    assignedNurse: initialPatient?.assignedNurse ?? nurses[0]?.name ?? "",
   }));
 
   const updateField = (event) => {
@@ -32,13 +45,27 @@ function PatientForm({ currentUser, isFramed = true, onCancel, onSubmit, users =
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const saved = await onSubmit(form);
+    const saved = await onSubmit({
+      age: form.age,
+      assignedNurse: form.assignedNurse,
+      attendingDoctor: form.attendingDoctor,
+      carePlan: form.carePlan,
+      condition: form.condition,
+      diagnosis: form.diagnosis,
+      gender: form.gender,
+      name: form.name,
+      riskLevel: form.riskLevel,
+      room: form.room,
+      status: form.status,
+    });
     if (!saved) return;
-    setForm((current) => ({
-      ...initialForm,
-      assignedNurse: current.assignedNurse,
-      attendingDoctor: current.attendingDoctor,
-    }));
+    if (!initialPatient) {
+      setForm((current) => ({
+        ...initialForm,
+        assignedNurse: current.assignedNurse,
+        attendingDoctor: current.attendingDoctor,
+      }));
+    }
   };
 
   return (
@@ -181,7 +208,7 @@ function PatientForm({ currentUser, isFramed = true, onCancel, onSubmit, users =
           disabled={!doctors.length || !nurses.length}
           type="submit"
         >
-          Save patient
+          {submitLabel}
         </button>
       </div>
     </form>

@@ -65,7 +65,6 @@ function PatientDashboard() {
                 <PatientCard
                   key={patient.id}
                   patient={patient}
-                  primaryAction={user.role === ROLES.NURSE ? "log" : "history"}
                 />
               ))
             ) : (

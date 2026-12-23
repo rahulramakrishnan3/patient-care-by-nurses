@@ -103,6 +103,26 @@ export function CareDataProvider({ children }) {
     }
   }, []);
 
+  const updatePatient = useCallback(async (patientId, payload) => {
+    try {
+      const { patient } = await apiRequest(`/patients/${encodeURIComponent(patientId)}`, {
+        body: JSON.stringify({ ...payload, age: Number(payload.age) }),
+        method: "PATCH",
+      });
+      setData((current) => ({
+        ...current,
+        error: "",
+        patients: current.patients.map((item) =>
+          item.id === patient.id ? patient : item,
+        ),
+      }));
+      return patient;
+    } catch (requestError) {
+      setData((current) => ({ ...current, error: requestError.message }));
+      throw requestError;
+    }
+  }, []);
+
   const getPatientById = useCallback(
     (patientId) => patients.find((patient) => patient.id === patientId),
     [patients],
@@ -128,8 +148,18 @@ export function CareDataProvider({ children }) {
       getPatientById,
       getVisiblePatients,
       patients,
+      updatePatient,
     }),
-    [addCareLog, addPatient, careLogs, error, getPatientById, getVisiblePatients, patients],
+    [
+      addCareLog,
+      addPatient,
+      careLogs,
+      error,
+      getPatientById,
+      getVisiblePatients,
+      patients,
+      updatePatient,
+    ],
   );
 
   return (

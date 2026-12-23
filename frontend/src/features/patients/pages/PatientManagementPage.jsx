@@ -5,6 +5,7 @@ import PageHeader from "../../../shared/components/PageHeader.jsx";
 import { StatusBadge } from "../../../shared/components/Badge.jsx";
 import FormModal from "../../../shared/components/FormModal.jsx";
 import PatientForm from "../components/PatientForm.jsx";
+import { ROUTES } from "../../../shared/constants/routes.js";
 
 function PatientManagementPage() {
   const { user, users } = useAuth();
@@ -82,7 +83,11 @@ function PatientManagementPage() {
                 patients.map((patient) => (
                   <tr key={patient.id}>
                     <td>
-                      <strong>{patient.name}</strong>
+                      <strong>
+                        <a href={`#${ROUTES.patientDetail(patient.id)}`}>
+                          {patient.name}
+                        </a>
+                      </strong>
                       <span>{patient.age} years</span>
                     </td>
                     <td>{patient.room}</td>

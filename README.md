@@ -56,7 +56,8 @@ The health endpoint is `GET /api/health`.
 - `POST /api/auth/signup` and `POST /api/auth/login`
 - `GET /api/auth/me`
 - `GET /api/users`
-- `GET|POST /api/patients` and `GET /api/patients/:patientId`
+- `GET|POST /api/patients`, `GET /api/patients/:patientId`, and
+  `PATCH /api/patients/:patientId` (Doctor only)
 - `GET|POST /api/care-logs`
 
 Protected endpoints require `Authorization: Bearer <token>`. Patient creation is

@@ -5,6 +5,7 @@ export const ROUTES = {
   signup: "/signup",
   dashboard: "/dashboard",
   patients: "/patients",
+  patientDetail: (patientId) => `/patients/${encodeURIComponent(patientId)}`,
   logEntry: "/logs/new",
   history: "/history",
 };
