@@ -49,17 +49,18 @@ and Express, MongoDB, and Mongoose on the backend.
 - MongoDB persistence for users, patients, and care reports.
 - A development seed command to create demo accounts and sample records.
 
-Search and pagination currently happen in the frontend over the patient
-collection returned by the API. The API itself returns the complete collection
-permitted for the signed-in user.
+Patient keyword search, status/risk filters, and sorting are handled by the
+API. Pagination is performed in the frontend over the matching result set.
 
 ## Current limitations
 
 - Care reports can be created and viewed, but not edited or deleted.
-- There is no patient/user deletion, password reset, or in-app user
-  administration workflow.
-- Signup lets users choose Doctor or Nurse; see the production warning below.
-- Search and pagination are client-side, not database/API pagination.
+- Patient deletion permanently deletes its linked care reports in the same
+  MongoDB transaction.
+- There is no user deletion, password reset, or in-app user administration
+  workflow.
+- Pagination is client-side; the API returns all results matching the
+  authorized user's filters.
 
 ## Roles and access
 
@@ -68,14 +69,14 @@ permitted for the signed-in user.
 | View dashboard and reports | All ward patients | Patients assigned to that nurse |
 | Search and paginate dashboard patients | Yes | Yes, assigned patients only |
 | Create or edit patient records | Yes | No |
+| Permanently delete a patient and linked reports | Yes | No |
 | View patient details | All patients | Assigned patients only |
 | Add a patient care report | Yes | Assigned patients only |
 | View patient-management directory | Yes | No |
 
-Public signup currently allows the registrant to select either role, including
-Doctor. This preserves the current app behavior, but it is **not appropriate for
-production** because anyone can register with elevated permissions. Restrict
-Doctor account provisioning before deployment.
+Public signup lets registrants choose Nurse or Doctor. Doctor accounts have
+access to all ward records, so restrict Doctor account provisioning before
+using this app with real or sensitive patient data.
 
 ## Project structure
 
@@ -296,10 +297,21 @@ Example login request:
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/patients` | Yes | List all patients for Doctors; assigned patients for Nurses |
+| `GET` | `/api/patients` | Yes | List authorized patients; supports `q`, `status`, `riskLevel`, `sortBy`, and `sortOrder` query parameters |
 | `POST` | `/api/patients` | Doctor | Create a patient |
 | `GET` | `/api/patients/:patientId` | Yes | Read an authorized patient |
 | `PATCH` | `/api/patients/:patientId` | Doctor | Update editable patient details |
+| `DELETE` | `/api/patients/:patientId` | Doctor | Permanently delete a patient and all linked care reports |
+
+`q` searches patient name, room, condition, diagnosis, assigned nurse, attending
+doctor, status, and risk level. `status` accepts `Stable`, `Needs review`, or
+`Critical`; `riskLevel` accepts `Low`, `Moderate`, or `High`. `sortBy` accepts
+`name`, `room`, `riskLevel`, `status`, `createdAt`, or `updatedAt`;
+`sortOrder` accepts `asc` or `desc`.
+
+Patient deletion uses a MongoDB transaction so the patient and linked reports
+are removed together. The database must support transactions (a replica set or
+MongoDB Atlas).
 
 Patient records include `name`, `age`, `gender`, `room`, `condition`,
 `diagnosis`, `riskLevel`, `status`, `assignedNurse`, `attendingDoctor`,
@@ -362,6 +374,7 @@ Run each command from its application directory.
 | `npm run dev` | Start/restart the API with Node watch mode |
 | `npm start` | Start the API |
 | `npm run seed` | Add or update the development seed records |
+| `npm test` | Run backend unit tests |
 
 ## Configuration
 
@@ -391,7 +404,10 @@ configuration. For a deployment, build the frontend and host its static output
 from `frontend/dist/`, run the backend as a separate service, and configure
 `VITE_API_URL` to point to the deployed API. Set `CLIENT_ORIGIN` to the exact
 frontend origin and configure a production MongoDB URI and strong secrets. Do
-not run the development seed command in production.
+not run the development seed command in production. Public signup currently
+allows anyone to choose Doctor, which grants access to all ward records; add
+controlled Doctor provisioning before using this app with real or sensitive
+patient data. Never expose database credentials.
 
 ## Troubleshooting
 

@@ -8,6 +8,25 @@ export function AuthProvider({ children }) {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
+    const handleUnauthorized = (event) => {
+      const expiredToken = event.detail?.token;
+      if (!expiredToken || authService.getSession()?.token !== expiredToken) {
+        return;
+      }
+
+      authService.logout();
+      setSession((current) =>
+        current?.token === expiredToken ? null : current,
+      );
+      setUsers([]);
+    };
+
+    window.addEventListener("patient-care:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("patient-care:unauthorized", handleUnauthorized);
+  }, []);
+
+  useEffect(() => {
     const token = session?.token;
     if (!token) return undefined;
     let active = true;

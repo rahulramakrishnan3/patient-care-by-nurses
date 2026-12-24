@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createPatient,
+  deletePatient,
   getPatient,
   listPatients,
   updatePatient,
@@ -12,6 +13,9 @@ const router = Router();
 router.use(protect);
 router.route("/").get(listPatients).post(requireDoctor, createPatient);
 router.get("/:patientId", getPatient);
-router.patch("/:patientId", requireDoctor, updatePatient);
+router
+  .route("/:patientId")
+  .patch(requireDoctor, updatePatient)
+  .delete(requireDoctor, deletePatient);
 
 export default router;

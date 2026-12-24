@@ -19,10 +19,16 @@ function DashboardLayout({ activeRoute, children }) {
         setIsMenuOpen(false);
       }
     };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
 
     document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () =>
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
       document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [isMenuOpen]);
 
   const handleLogout = () => {
@@ -88,7 +94,7 @@ function DashboardLayout({ activeRoute, children }) {
               <button
                 aria-controls="mobile-route-menu"
                 aria-expanded={isMenuOpen}
-                aria-label="Open page menu"
+                aria-label={isMenuOpen ? "Close page menu" : "Open page menu"}
                 className="topbar__menu-button"
                 onClick={() => setIsMenuOpen((open) => !open)}
                 type="button"
@@ -123,7 +129,11 @@ function DashboardLayout({ activeRoute, children }) {
           </div>
         </header>
         <main className="content-shell">
-          {error ? <p className="form-error">{error}</p> : null}
+          {error ? (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          ) : null}
           {children}
         </main>
       </div>

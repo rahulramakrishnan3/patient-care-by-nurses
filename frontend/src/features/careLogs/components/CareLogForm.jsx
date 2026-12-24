@@ -20,12 +20,14 @@ const initialForm = {
 
 function CareLogForm({
   careLogs = [],
+  error = "",
   isFramed = true,
   onCancel,
   onSubmit,
   patients,
 }) {
   const [form, setForm] = useState(initialForm);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedPatientId = form.patientId || patients[0]?.id || "";
   const selectedPatient = patients.find(
     (patient) => patient.id === selectedPatientId,
@@ -45,32 +47,37 @@ function CareLogForm({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const saved = await onSubmit({
-      activities: {
-        hygiene: form.hygiene,
-        meals: form.meals,
-        medication: form.medication,
-        mobility: form.mobility,
-      },
-      alertLevel: form.alertLevel,
-      followUpNeeded: form.followUpNeeded,
-      notes: form.notes,
-      patientId: selectedPatientId,
-      recordedAt: new Date(form.recordedAt).toISOString(),
-      vitals: {
-        bloodPressure: form.bloodPressure,
-        oxygen: form.oxygen,
-        pulse: form.pulse,
-        temperature: form.temperature,
-      },
-    });
-    if (!saved) return;
+    setIsSubmitting(true);
+    try {
+      const saved = await onSubmit({
+        activities: {
+          hygiene: form.hygiene,
+          meals: form.meals,
+          medication: form.medication,
+          mobility: form.mobility,
+        },
+        alertLevel: form.alertLevel,
+        followUpNeeded: form.followUpNeeded,
+        notes: form.notes,
+        patientId: selectedPatientId,
+        recordedAt: new Date(form.recordedAt).toISOString(),
+        vitals: {
+          bloodPressure: form.bloodPressure,
+          oxygen: form.oxygen,
+          pulse: form.pulse,
+          temperature: form.temperature,
+        },
+      });
+      if (!saved) return;
 
-    setForm((current) => ({
-      ...initialForm,
-      patientId: current.patientId || selectedPatientId,
-      recordedAt: toInputDateTime(),
-    }));
+      setForm((current) => ({
+        ...initialForm,
+        patientId: current.patientId || selectedPatientId,
+        recordedAt: toInputDateTime(),
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -126,6 +133,12 @@ function CareLogForm({
             patient={selectedPatient}
           />
         </section>
+      ) : null}
+
+      {error ? (
+        <p className="form-error form-grid__wide" role="alert">
+          {error}
+        </p>
       ) : null}
 
       <label>
@@ -267,10 +280,10 @@ function CareLogForm({
         ) : null}
         <button
           className="button button--primary"
-          disabled={!patients.length}
+          disabled={!patients.length || isSubmitting}
           type="submit"
         >
-          Save care log
+          {isSubmitting ? "Saving..." : "Save care log"}
         </button>
       </div>
     </form>

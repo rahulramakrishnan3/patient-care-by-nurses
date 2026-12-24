@@ -6,7 +6,7 @@ import PageHeader from "../../../shared/components/PageHeader.jsx";
 
 function HistoryPage() {
   const { user } = useAuth();
-  const { careLogs, getVisiblePatients } = useCareData();
+  const { careLogs, getVisiblePatients, isLoading, loadError } = useCareData();
   const visiblePatients = getVisiblePatients(user);
   const [patientId, setPatientId] = useState("all");
 
@@ -46,7 +46,18 @@ function HistoryPage() {
             </select>
           </label>
         </div>
-        <CareLogTimeline logs={filteredLogs} />
+        {isLoading ? (
+          <div className="empty-state" role="status">
+            <p>Loading patient and care history...</p>
+          </div>
+        ) : loadError ? (
+          <div className="empty-state" role="alert">
+            <h2>Care history is unavailable</h2>
+            <p>{loadError}</p>
+          </div>
+        ) : (
+          <CareLogTimeline logs={filteredLogs} />
+        )}
       </section>
     </div>
   );

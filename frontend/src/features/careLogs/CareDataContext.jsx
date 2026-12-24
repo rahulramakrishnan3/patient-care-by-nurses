@@ -15,12 +15,24 @@ export function CareDataProvider({ children }) {
   const [data, setData] = useState({
     careLogs: [],
     error: "",
+    isLoading: false,
+    loadError: "",
     patients: [],
     token: null,
   });
 
   useEffect(() => {
-    if (!token) return undefined;
+    if (!token) {
+      setData({
+        careLogs: [],
+        error: "",
+        isLoading: false,
+        loadError: "",
+        patients: [],
+        token: null,
+      });
+      return undefined;
+    }
 
     let active = true;
     Promise.all([apiRequest("/patients"), apiRequest("/care-logs")])
@@ -29,6 +41,8 @@ export function CareDataProvider({ children }) {
           setData({
             careLogs: sortByRecordedAt(careLogData.careLogs),
             error: "",
+            isLoading: false,
+            loadError: "",
             patients: patientData.patients,
             token,
           });
@@ -39,6 +53,8 @@ export function CareDataProvider({ children }) {
           setData((current) => ({
             careLogs: current.token === token ? current.careLogs : [],
             error: requestError.message,
+            isLoading: false,
+            loadError: requestError.message,
             patients: current.token === token ? current.patients : [],
             token,
           }));
@@ -50,13 +66,34 @@ export function CareDataProvider({ children }) {
     };
   }, [token]);
 
-  const { patients, careLogs, error } = useMemo(
+  const { patients, careLogs, error, isLoading, loadError } = useMemo(
     () =>
       data.token === token
         ? data
-        : { careLogs: [], error: "", patients: [] },
+        : {
+            careLogs: [],
+            error: "",
+            isLoading: Boolean(token),
+            loadError: "",
+            patients: [],
+          },
     [data, token],
   );
+
+  const searchPatients = useCallback(async (filters) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        params.set(key, value);
+      }
+    });
+
+    const query = params.toString();
+    const { patients: results } = await apiRequest(
+      `/patients${query ? `?${query}` : ""}`,
+    );
+    return results;
+  }, []);
 
   const addPatient = useCallback(async (payload) => {
     try {
@@ -123,6 +160,23 @@ export function CareDataProvider({ children }) {
     }
   }, []);
 
+  const deletePatient = useCallback(async (patientId) => {
+    try {
+      await apiRequest(`/patients/${encodeURIComponent(patientId)}`, {
+        method: "DELETE",
+      });
+      setData((current) => ({
+        ...current,
+        careLogs: current.careLogs.filter((log) => log.patientId !== patientId),
+        error: "",
+        patients: current.patients.filter((patient) => patient.id !== patientId),
+      }));
+    } catch (requestError) {
+      setData((current) => ({ ...current, error: requestError.message }));
+      throw requestError;
+    }
+  }, []);
+
   const getPatientById = useCallback(
     (patientId) => patients.find((patient) => patient.id === patientId),
     [patients],
@@ -144,20 +198,28 @@ export function CareDataProvider({ children }) {
       addCareLog,
       addPatient,
       careLogs,
+      deletePatient,
       error,
       getPatientById,
       getVisiblePatients,
+      isLoading,
+      loadError,
       patients,
+      searchPatients,
       updatePatient,
     }),
     [
       addCareLog,
       addPatient,
       careLogs,
+      deletePatient,
       error,
       getPatientById,
       getVisiblePatients,
+      isLoading,
+      loadError,
       patients,
+      searchPatients,
       updatePatient,
     ],
   );

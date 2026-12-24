@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { navigateTo } from "../../../app/hashRouter.js";
-import { ROLE_OPTIONS } from "../../../shared/constants/roles.js";
+import { ROLE_OPTIONS, ROLES } from "../../../shared/constants/roles.js";
 import { ROUTES } from "../../../shared/constants/routes.js";
 import { useAuth } from "../useAuth.js";
 
 function SignupPage() {
   const { signup } = useAuth();
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
     email: "",
     name: "",
     password: "",
-    role: ROLE_OPTIONS[0].value,
+    role: ROLES.NURSE,
   });
 
   const updateField = (event) => {
@@ -22,12 +23,15 @@ function SignupPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setIsSubmitting(true);
 
     try {
       await signup(form);
       navigateTo(ROUTES.dashboard);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -87,10 +91,22 @@ function SignupPage() {
           </select>
         </label>
 
-        {error ? <p className="form-error">{error}</p> : null}
+        <p className="form-hint">
+          Doctor accounts can view and manage all ward patient records.
+        </p>
 
-        <button className="button button--primary" type="submit">
-          Create account
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <button
+          className="button button--primary"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </form>
 

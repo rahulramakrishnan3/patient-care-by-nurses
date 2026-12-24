@@ -99,7 +99,11 @@ function PatientDetailPage({ patientId }) {
           eyebrow="Patient record"
           title="Patient not found"
         />
-        {error ? <p className="form-error">{error}</p> : null}
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <a className="button button--secondary" href={`#${ROUTES.dashboard}`}>
           Back to dashboard
         </a>
@@ -135,8 +139,16 @@ function PatientDetailPage({ patientId }) {
         title={patient.name}
       />
 
-      {message ? <p className="success-banner">{message}</p> : null}
-      {error ? <p className="form-error">{error}</p> : null}
+      {message ? (
+        <p className="success-banner" role="status">
+          {message}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <section className="section-block">
         <div className="section-block__header">
@@ -204,6 +216,7 @@ function PatientDetailPage({ patientId }) {
         <PatientForm
           key={`${patient.id}-${users.map((registeredUser) => registeredUser.id).join("-")}`}
           currentUser={user}
+          error={error}
           initialPatient={patient}
           isFramed={false}
           onCancel={() => setIsEditOpen(false)}
@@ -221,6 +234,7 @@ function PatientDetailPage({ patientId }) {
       >
         <CareLogForm
           careLogs={patientLogs}
+          error={error}
           isFramed={false}
           onCancel={() => setIsReportOpen(false)}
           onSubmit={handleAddReport}

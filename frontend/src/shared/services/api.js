@@ -24,6 +24,19 @@ export async function apiRequest(path, options = {}) {
     throw new Error("Unable to reach the server. Check that the backend is running.");
   }
 
+  if (
+    response.status === 401 &&
+    session?.token &&
+    path !== "/auth/login" &&
+    path !== "/auth/signup"
+  ) {
+    window.dispatchEvent(
+      new CustomEvent("patient-care:unauthorized", {
+        detail: { token: session.token },
+      }),
+    );
+  }
+
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(

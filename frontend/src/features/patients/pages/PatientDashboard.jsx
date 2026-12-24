@@ -13,18 +13,35 @@ import PatientCard from "../components/PatientCard.jsx";
 
 function PatientDashboard() {
   const { user } = useAuth();
-  const { careLogs, getVisiblePatients, patients } = useCareData();
+  const {
+    careLogs,
+    getVisiblePatients,
+    isLoading,
+    loadError,
+    patients,
+    searchPatients,
+  } = useCareData();
   const visiblePatients = getVisiblePatients(user);
   const {
     currentPage,
     filteredPatients,
+    isSearching,
     onSearchChange,
+    onRiskLevelChange,
+    onSortByChange,
+    onSortOrderChange,
+    onStatusChange,
     pagePatients,
     pageSize,
+    riskLevel,
+    searchError,
     searchTerm,
+    sortBy,
+    sortOrder,
+    status,
     setPage,
     totalPages,
-  } = usePatientSearchPagination(visiblePatients, 6);
+  } = usePatientSearchPagination(visiblePatients, 6, searchPatients);
   const todayLogs = careLogs.filter((log) => isSameDay(log.recordedAt));
   const reviewCount = careLogs.filter((log) => log.followUpNeeded).length;
   const highRiskCount = patients.filter(
@@ -57,59 +74,85 @@ function PatientDashboard() {
         title="Patient dashboard"
       />
 
-      <section className="stats-grid" aria-label="Care summary">
-        <StatCard label="Active patients" value={visiblePatients.length} />
-        <StatCard label="Logs today" tone="success" value={todayLogs.length} />
-        <StatCard label="Needs review" tone="warning" value={reviewCount} />
-        <StatCard label="High risk" tone="danger" value={highRiskCount} />
-      </section>
-
-      <section className="content-grid">
-        <div className="section-block">
-          <div className="section-block__header">
-            <h2>{user.role === ROLES.DOCTOR ? "Ward patients" : "Shift patients"}</h2>
-            <a href={`#${ROUTES.history}`}>History</a>
-          </div>
-
-          <PatientSearchPagination
-            currentPage={currentPage}
-            onPageChange={setPage}
-            onSearchChange={onSearchChange}
-            pageSize={pageSize}
-            searchTerm={searchTerm}
-            totalPages={totalPages}
-            totalResults={filteredPatients.length}
-          />
-          <div className="patient-grid">
-            {pagePatients.length ? (
-              pagePatients.map((patient) => (
-                <PatientCard
-                  key={patient.id}
-                  patient={patient}
-                />
-              ))
-            ) : visiblePatients.length ? (
-              <div className="empty-state empty-state--small">
-                <h2>No matching patients</h2>
-                <p>Try a different name, room, diagnosis, or nurse.</p>
-              </div>
-            ) : (
-              <div className="empty-state empty-state--small">
-                <h2>No patients yet</h2>
-                <p>Patient records will appear here after they are added.</p>
-              </div>
-            )}
-          </div>
+      {isLoading ? (
+        <div className="empty-state" role="status">
+          <p>Loading patient and care data...</p>
         </div>
-
-        <div className="section-block">
-          <div className="section-block__header">
-            <h2>Recent activity</h2>
-            <a href={`#${ROUTES.logEntry}`}>Log care</a>
-          </div>
-          <CareLogTimeline compact logs={recentLogs} />
+      ) : loadError ? (
+        <div className="empty-state" role="alert">
+          <h2>Patient data is unavailable</h2>
+          <p>{loadError}</p>
         </div>
-      </section>
+      ) : (
+        <>
+          <section className="stats-grid" aria-label="Care summary">
+            <StatCard label="Active patients" value={visiblePatients.length} />
+            <StatCard label="Logs today" tone="success" value={todayLogs.length} />
+            <StatCard label="Needs review" tone="warning" value={reviewCount} />
+            <StatCard label="High risk" tone="danger" value={highRiskCount} />
+          </section>
+
+          <section className="content-grid">
+            <div className="section-block">
+              <div className="section-block__header">
+                <h2>
+                  {user.role === ROLES.DOCTOR ? "Ward patients" : "Shift patients"}
+                </h2>
+                <a href={`#${ROUTES.history}`}>History</a>
+              </div>
+
+              <PatientSearchPagination
+                currentPage={currentPage}
+                isSearching={isSearching}
+                onPageChange={setPage}
+                onSearchChange={onSearchChange}
+                onRiskLevelChange={onRiskLevelChange}
+                onSortByChange={onSortByChange}
+                onSortOrderChange={onSortOrderChange}
+                onStatusChange={onStatusChange}
+                pageSize={pageSize}
+                riskLevel={riskLevel}
+                searchError={searchError}
+                searchTerm={searchTerm}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                status={status}
+                totalPages={totalPages}
+                totalResults={filteredPatients.length}
+              />
+              <div className="patient-grid">
+                {isSearching ? (
+                  <div className="empty-state empty-state--small" role="status">
+                    <p>Searching patients...</p>
+                  </div>
+                ) : searchError ? null : pagePatients.length ? (
+                  pagePatients.map((patient) => (
+                    <PatientCard key={patient.id} patient={patient} />
+                  ))
+                ) : visiblePatients.length ? (
+                  <div className="empty-state empty-state--small">
+                    <h2>No matching patients</h2>
+                    <p>Try a different name, room, diagnosis, or nurse.</p>
+                  </div>
+                ) : (
+                  <div className="empty-state empty-state--small">
+                    <h2>No patients yet</h2>
+                    <p>Patient records will appear here after they are added.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="section-block">
+              <div className="section-block__header">
+                <h2>Recent activity</h2>
+                <a href={`#${ROUTES.logEntry}`}>Log care</a>
+              </div>
+              <CareLogTimeline compact logs={recentLogs} />
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }

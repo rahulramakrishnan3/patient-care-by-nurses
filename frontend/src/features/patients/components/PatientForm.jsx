@@ -17,6 +17,7 @@ const initialForm = {
 
 function PatientForm({
   currentUser,
+  error = "",
   initialPatient,
   isFramed = true,
   onCancel,
@@ -37,6 +38,7 @@ function PatientForm({
         : doctors[0]?.name ?? ""),
     assignedNurse: initialPatient?.assignedNurse ?? nurses[0]?.name ?? "",
   }));
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -45,26 +47,31 @@ function PatientForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const saved = await onSubmit({
-      age: form.age,
-      assignedNurse: form.assignedNurse,
-      attendingDoctor: form.attendingDoctor,
-      carePlan: form.carePlan,
-      condition: form.condition,
-      diagnosis: form.diagnosis,
-      gender: form.gender,
-      name: form.name,
-      riskLevel: form.riskLevel,
-      room: form.room,
-      status: form.status,
-    });
-    if (!saved) return;
-    if (!initialPatient) {
-      setForm((current) => ({
-        ...initialForm,
-        assignedNurse: current.assignedNurse,
-        attendingDoctor: current.attendingDoctor,
-      }));
+    setIsSubmitting(true);
+    try {
+      const saved = await onSubmit({
+        age: form.age,
+        assignedNurse: form.assignedNurse,
+        attendingDoctor: form.attendingDoctor,
+        carePlan: form.carePlan,
+        condition: form.condition,
+        diagnosis: form.diagnosis,
+        gender: form.gender,
+        name: form.name,
+        riskLevel: form.riskLevel,
+        room: form.room,
+        status: form.status,
+      });
+      if (!saved) return;
+      if (!initialPatient) {
+        setForm((current) => ({
+          ...initialForm,
+          assignedNurse: current.assignedNurse,
+          attendingDoctor: current.attendingDoctor,
+        }));
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -197,6 +204,12 @@ function PatientForm({
         />
       </label>
 
+      {error ? (
+        <p className="form-error form-grid__wide" role="alert">
+          {error}
+        </p>
+      ) : null}
+
       <div className="form-grid__actions">
         {onCancel ? (
           <button className="button button--ghost" onClick={onCancel} type="button">
@@ -205,10 +218,10 @@ function PatientForm({
         ) : null}
         <button
           className="button button--primary"
-          disabled={!doctors.length || !nurses.length}
+          disabled={!doctors.length || !nurses.length || isSubmitting}
           type="submit"
         >
-          {submitLabel}
+          {isSubmitting ? "Saving..." : submitLabel}
         </button>
       </div>
     </form>

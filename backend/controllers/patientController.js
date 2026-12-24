@@ -1,13 +1,16 @@
 import mongoose from "mongoose";
+import { CareLog } from "../models/CareLog.js";
 import { Patient } from "../models/Patient.js";
+import { buildPatientQueryOptions } from "../utils/patientQuery.js";
 
 export async function listPatients(request, response, next) {
   try {
-    const query =
-      request.user.role === "Doctor"
-        ? {}
-        : { assignedNurse: request.user.name };
-    const patients = await Patient.find(query).sort({ name: 1 });
+    const options = buildPatientQueryOptions(request.query, request.user);
+    if (options.error) {
+      return response.status(400).json({ message: options.error });
+    }
+
+    const patients = await Patient.find(options.query).sort(options.sort);
     return response.json({ patients: patients.map((patient) => patient.toJSON()) });
   } catch (error) {
     return next(error);
@@ -95,5 +98,36 @@ export async function updatePatient(request, response, next) {
     return response.json({ patient: patient.toJSON() });
   } catch (error) {
     return next(error);
+  }
+}
+
+export async function deletePatient(request, response, next) {
+  if (!mongoose.isValidObjectId(request.params.patientId)) {
+    return response.status(404).json({ message: "Patient not found." });
+  }
+
+  let session;
+  try {
+    session = await mongoose.startSession();
+    let patientFound = false;
+
+    await session.withTransaction(async () => {
+      const patient = await Patient.findByIdAndDelete(request.params.patientId)
+        .session(session);
+      if (!patient) return;
+
+      patientFound = true;
+      await CareLog.deleteMany({ patientId: patient._id }).session(session);
+    });
+
+    if (!patientFound) {
+      return response.status(404).json({ message: "Patient not found." });
+    }
+
+    return response.status(204).end();
+  } catch (error) {
+    return next(error);
+  } finally {
+    if (session) await session.endSession();
   }
 }

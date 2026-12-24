@@ -7,7 +7,13 @@ import PageHeader from "../../../shared/components/PageHeader.jsx";
 
 function CareLogEntryPage() {
   const { user } = useAuth();
-  const { addCareLog, careLogs, getVisiblePatients } = useCareData();
+  const {
+    addCareLog,
+    careLogs,
+    getVisiblePatients,
+    isLoading,
+    loadError,
+  } = useCareData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -35,15 +41,33 @@ function CareLogEntryPage() {
         title="Care log entry"
       />
 
-      {message ? <p className="success-banner">{message}</p> : null}
-      {error ? <p className="form-error">{error}</p> : null}
+      {message ? (
+        <p className="success-banner" role="status">
+          {message}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {isLoading ? (
+        <p className="form-hint" role="status">
+          Loading patients and care history...
+        </p>
+      ) : null}
+      {loadError ? (
+        <p className="form-error" role="alert">
+          {loadError}
+        </p>
+      ) : null}
 
       <section className="section-block">
         <div className="form-launch-panel">
           <h2>Daily care record</h2>
           <button
             className="button button--secondary"
-            disabled={!visiblePatients.length}
+            disabled={isLoading || !visiblePatients.length}
             onClick={() => setIsFormOpen(true)}
             type="button"
           >
@@ -60,6 +84,7 @@ function CareLogEntryPage() {
       >
         <CareLogForm
           careLogs={careLogs}
+          error={error}
           isFramed={false}
           onCancel={() => setIsFormOpen(false)}
           onSubmit={handleSubmit}
