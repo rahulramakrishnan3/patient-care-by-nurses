@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../features/auth/useAuth.js";
 import { RoleBadge } from "../../shared/components/Badge.jsx";
 import { NAV_ITEMS, ROUTES } from "../../shared/constants/routes.js";
@@ -9,6 +9,21 @@ function DashboardLayout({ activeRoute, children }) {
   const { user, logout } = useAuth();
   const { error } = useCareData();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const closeOnOutsidePointer = (event) => {
+      if (!menuRef.current?.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [isMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -69,7 +84,7 @@ function DashboardLayout({ activeRoute, children }) {
             >
               Log out
             </button>
-            <div className="topbar__menu">
+            <div className="topbar__menu" ref={menuRef}>
               <button
                 aria-controls="mobile-route-menu"
                 aria-expanded={isMenuOpen}
@@ -78,7 +93,7 @@ function DashboardLayout({ activeRoute, children }) {
                 onClick={() => setIsMenuOpen((open) => !open)}
                 type="button"
               >
-                &vellip;
+                &#8942;
               </button>
               {isMenuOpen && (
                 <nav
