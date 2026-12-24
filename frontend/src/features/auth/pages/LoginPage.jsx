@@ -6,6 +6,7 @@ import { useAuth } from "../useAuth.js";
 function LoginPage() {
   const { login } = useAuth();
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -19,12 +20,15 @@ function LoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setIsSubmitting(true);
 
     try {
       await login(form);
       navigateTo(ROUTES.dashboard);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -60,10 +64,18 @@ function LoginPage() {
           />
         </label>
 
-        {error ? <p className="form-error">{error}</p> : null}
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
 
-        <button className="button button--primary" type="submit">
-          Log in
+        <button
+          className="button button--primary"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? "Signing in..." : "Log in"}
         </button>
       </form>
 

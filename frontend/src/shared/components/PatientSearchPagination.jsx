@@ -1,9 +1,19 @@
 function PatientSearchPagination({
   currentPage,
+  isSearching,
   onPageChange,
   onSearchChange,
+  onRiskLevelChange,
+  onSortByChange,
+  onSortOrderChange,
+  onStatusChange,
   pageSize,
+  riskLevel,
+  searchError,
   searchTerm,
+  sortBy,
+  sortOrder,
+  status,
   totalPages,
   totalResults,
 }) {
@@ -22,6 +32,53 @@ function PatientSearchPagination({
           value={searchTerm}
         />
       </label>
+      <div className="patient-list-controls__filters">
+        <label>
+          Status
+          <select onChange={onStatusChange} value={status}>
+            <option value="all">All statuses</option>
+            <option value="Stable">Stable</option>
+            <option value="Needs review">Needs review</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </label>
+        <label>
+          Risk
+          <select onChange={onRiskLevelChange} value={riskLevel}>
+            <option value="all">All risk levels</option>
+            <option value="Low">Low</option>
+            <option value="Moderate">Moderate</option>
+            <option value="High">High</option>
+          </select>
+        </label>
+        <label>
+          Sort by
+          <select onChange={onSortByChange} value={sortBy}>
+            <option value="name">Name</option>
+            <option value="room">Room</option>
+            <option value="riskLevel">Risk level</option>
+            <option value="status">Status</option>
+            <option value="updatedAt">Recently updated</option>
+          </select>
+        </label>
+        <label>
+          Order
+          <select onChange={onSortOrderChange} value={sortOrder}>
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </label>
+      </div>
+      {isSearching ? (
+        <p aria-live="polite" className="form-hint">
+          Searching patients...
+        </p>
+      ) : null}
+      {searchError ? (
+        <p className="form-error" role="alert">
+          {searchError}
+        </p>
+      ) : null}
       <div className="patient-list-controls__footer">
         <p aria-live="polite">
           Showing {firstResult}-{lastResult} of {totalResults} patients
@@ -30,7 +87,7 @@ function PatientSearchPagination({
           <nav aria-label="Patient list pages" className="pagination">
             <button
               className="button button--secondary"
-              disabled={currentPage === 1}
+              disabled={isSearching || currentPage === 1}
               onClick={() => onPageChange(currentPage - 1)}
               type="button"
             >
@@ -41,7 +98,7 @@ function PatientSearchPagination({
             </span>
             <button
               className="button button--secondary"
-              disabled={currentPage === totalPages}
+              disabled={isSearching || currentPage === totalPages}
               onClick={() => onPageChange(currentPage + 1)}
               type="button"
             >

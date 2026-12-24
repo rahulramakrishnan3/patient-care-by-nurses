@@ -245,9 +245,14 @@
   }
 
   .auth-switch,
+  .form-hint,
   .form-error,
   .success-banner {
     @apply text-sm;
+  }
+
+  .form-hint {
+    @apply text-slate-500;
   }
 
   .form-error {
@@ -349,6 +354,7 @@
 
   .content-shell {
     @apply min-h-0 flex-1 overflow-y-auto p-6;
+    overflow-wrap: anywhere;
   }
 
   .page-stack {
@@ -532,6 +538,11 @@
     @apply grid gap-3 rounded-xl bg-white p-4 shadow-sm;
   }
 
+  .patient-list-controls__filters {
+    @apply grid gap-3;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .patient-list-controls__search {
     @apply max-w-xl;
   }
@@ -630,9 +641,59 @@
   }
 
   .form-grid,
+  .patient-list-controls__filters,
   .patient-grid,
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .table-wrap {
+    @apply bg-transparent p-0 shadow-none;
+    overflow: visible;
+  }
+
+  .table-wrap table {
+    display: block;
+    min-width: 0;
+  }
+
+  .table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .table-wrap tbody {
+    @apply grid gap-3;
+  }
+
+  .table-wrap tbody tr {
+    @apply grid rounded-xl bg-white p-2 shadow-sm;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-wrap tbody td {
+    @apply min-w-0 px-3 py-2;
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrap tbody td[data-label]::before {
+    @apply mb-1 block text-xs font-semibold uppercase text-slate-500;
+    content: attr(data-label);
+  }
+
+  .table-wrap tbody td[data-label="Patient"],
+  .table-wrap tbody td[data-label="Actions"],
+  .table-wrap tbody td[colspan] {
+    grid-column: 1 / -1;
+  }
+
+  .table-wrap tbody td:first-child,
+  .table-wrap tbody td:last-child {
+    border-radius: 0;
   }
 
   .page-header,
@@ -650,7 +711,8 @@
 
   .page-header__actions .button,
   .form-launch-panel .button,
-  .patient-card .button {
+  .patient-card .button,
+  .table-wrap td[data-label="Actions"] .button {
     @apply w-full;
   }
 
