@@ -7,7 +7,7 @@ import PageHeader from "../../../shared/components/PageHeader.jsx";
 
 function CareLogEntryPage() {
   const { user } = useAuth();
-  const { addCareLog, getVisiblePatients } = useCareData();
+  const { addCareLog, careLogs, getVisiblePatients } = useCareData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -59,6 +59,7 @@ function CareLogEntryPage() {
         title="Daily care record"
       >
         <CareLogForm
+          careLogs={careLogs}
           isFramed={false}
           onCancel={() => setIsFormOpen(false)}
           onSubmit={handleSubmit}

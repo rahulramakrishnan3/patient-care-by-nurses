@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CareLogTimeline from "./CareLogTimeline.jsx";
 import { toInputDateTime } from "../../../shared/utils/date.js";
 
 const initialForm = {
@@ -17,9 +18,21 @@ const initialForm = {
   temperature: "",
 };
 
-function CareLogForm({ isFramed = true, onCancel, onSubmit, patients }) {
+function CareLogForm({
+  careLogs = [],
+  isFramed = true,
+  onCancel,
+  onSubmit,
+  patients,
+}) {
   const [form, setForm] = useState(initialForm);
   const selectedPatientId = form.patientId || patients[0]?.id || "";
+  const selectedPatient = patients.find(
+    (patient) => patient.id === selectedPatientId,
+  );
+  const selectedPatientLogs = careLogs
+    .filter((log) => log.patientId === selectedPatientId)
+    .slice(0, 3);
 
   const updateField = (event) => {
     const { checked, name, type, value } = event.target;
@@ -81,6 +94,39 @@ function CareLogForm({ isFramed = true, onCancel, onSubmit, patients }) {
           ))}
         </select>
       </label>
+
+      {selectedPatient ? (
+        <section
+          aria-live="polite"
+          className="form-grid__wide section-block"
+        >
+          <h2>Previous vitals</h2>
+          <dl className="patient-vitals">
+            <div>
+              <dt>BP</dt>
+              <dd>{selectedPatient.lastVitals?.bloodPressure ?? "Not logged"}</dd>
+            </div>
+            <div>
+              <dt>Pulse</dt>
+              <dd>{selectedPatient.lastVitals?.pulse ?? "Not logged"}</dd>
+            </div>
+            <div>
+              <dt>Temp</dt>
+              <dd>{selectedPatient.lastVitals?.temperature ?? "Not logged"}</dd>
+            </div>
+            <div>
+              <dt>SpO2</dt>
+              <dd>{selectedPatient.lastVitals?.oxygen ?? "Not logged"}</dd>
+            </div>
+          </dl>
+          <h2>Recent reports</h2>
+          <CareLogTimeline
+            compact
+            logs={selectedPatientLogs}
+            patient={selectedPatient}
+          />
+        </section>
+      ) : null}
 
       <label>
         Recorded at

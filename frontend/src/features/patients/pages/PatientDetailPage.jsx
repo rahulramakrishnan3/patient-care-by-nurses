@@ -220,6 +220,7 @@ function PatientDetailPage({ patientId }) {
         title="New patient report"
       >
         <CareLogForm
+          careLogs={patientLogs}
           isFramed={false}
           onCancel={() => setIsReportOpen(false)}
           onSubmit={handleAddReport}
