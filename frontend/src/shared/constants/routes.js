@@ -8,6 +8,7 @@ export const ROUTES = {
   patientDetail: (patientId) => `/patients/${encodeURIComponent(patientId)}`,
   logEntry: "/logs/new",
   history: "/history",
+  supplies: "/supplies",
 };
 
 export const NAV_ITEMS = [
@@ -33,6 +34,12 @@ export const NAV_ITEMS = [
     icon: "H",
     label: "History",
     path: ROUTES.history,
+    roles: [ROLES.DOCTOR, ROLES.NURSE],
+  },
+  {
+    icon: "S",
+    label: "Care supplies",
+    path: ROUTES.supplies,
     roles: [ROLES.DOCTOR, ROLES.NURSE],
   },
 ];

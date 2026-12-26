@@ -20,6 +20,7 @@ and Express, MongoDB, and Mongoose on the backend.
 - [Using the application](#using-the-application)
 - [Development seed data](#development-seed-data)
 - [API reference](#api-reference)
+- [Redux state and care supplies](#redux-state-and-care-supplies)
 - [Scripts](#scripts)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
@@ -46,6 +47,7 @@ and Express, MongoDB, and Mongoose on the backend.
   - Add a new report with vital signs, care activities, notes, alert level, and
     doctor follow-up status.
 - Care history with patient filtering and a chronological report timeline.
+- A Redux Toolkit care-supplies basket with patient-linked requests saved by the API.
 - MongoDB persistence for users, patients, and care reports.
 - A development seed command to create demo accounts and sample records.
 
@@ -324,6 +326,25 @@ Patient records include `name`, `age`, `gender`, `room`, `condition`,
 | `GET` | `/api/care-logs` | Yes | List reports for authorized patients |
 | `POST` | `/api/care-logs` | Yes | Add a report to an authorized patient's record |
 
+### Care supplies
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/supplies/catalog` | Yes | List available care supplies |
+| `GET` | `/api/supplies/requests` | Yes | List requests for patients assigned to the current nurse, or all requests for a doctor |
+| `POST` | `/api/supplies/requests` | Yes | Submit a patient-linked supply request |
+| `PATCH` | `/api/supplies/requests/:requestId` | Yes | Accept with patient consent or decline a pending request |
+| `GET` | `/api/supplies/patients/:patientId/requests` | Yes | List a patient's requests for their profile |
+
+Requests accept a `patientId` and an `items` array containing `supplyId` and
+integer `quantity` values. Nurses can request supplies only for patients
+assigned to them. The API validates item IDs and quantities before saving.
+Acceptance uses `{ "decision": "Accepted", "patientConsent": true }` after
+staff ask the patient or authorized representative. Declining uses
+`{ "decision": "Declined" }`. The API records who made the decision and when.
+Accepted requests appear on the patient detail page with itemized and total
+demo INR estimates.
+
 Example request body for a new report (the API fills in author fields):
 
 ```json
@@ -408,6 +429,25 @@ not run the development seed command in production. Public signup currently
 allows anyone to choose Doctor, which grants access to all ward records; add
 controlled Doctor provisioning before using this app with real or sensitive
 patient data. Never expose database credentials.
+
+## Redux state and care supplies
+
+Redux Toolkit is configured in `frontend/src/app/store.js` and provided around
+the React app in `frontend/src/app/App.jsx`.
+
+- `auth` stores the current session, user list, loading state, and login errors.
+  Async thunks call the existing auth service and shared API helper. `useAuth`
+  remains the feature-facing hook, so pages do not need to know Redux details.
+- `careSupplies` stores the selected patient and basket item IDs/quantities.
+  The basket is in-memory and clears on logout. Submitting it calls the API,
+  which validates authorization and persists a supply request in MongoDB.
+  Staff can accept requests after confirming patient or representative consent,
+  or decline them. Accepted requests appear on the patient profile with an
+  estimated bill. Catalogue prices are demo INR estimates, not hospital charges.
+
+To follow the flow, read `authSlice.js`, then `careSuppliesSlice.js`, then
+`CareSuppliesPage.jsx`. The corresponding request API lives in
+`backend/controllers/supplyController.js` and `backend/models/SupplyRequest.js`.
 
 ## Troubleshooting
 

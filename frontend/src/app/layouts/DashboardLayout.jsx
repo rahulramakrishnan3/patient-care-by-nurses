@@ -4,10 +4,13 @@ import { RoleBadge } from "../../shared/components/Badge.jsx";
 import { NAV_ITEMS, ROUTES } from "../../shared/constants/routes.js";
 import { useCareData } from "../../features/careLogs/useCareData.js";
 import { navigateTo } from "../hashRouter.js";
+import { useSelector } from "react-redux";
+import { selectSupplyItemCount } from "../../features/careSupplies/careSuppliesSlice.js";
 
 function DashboardLayout({ activeRoute, children }) {
   const { user, logout } = useAuth();
   const { error } = useCareData();
+  const basketCount = useSelector(selectSupplyItemCount);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -84,6 +87,9 @@ function DashboardLayout({ activeRoute, children }) {
               <span>{user.name}</span>
               <RoleBadge role={user.role} />
             </div>
+            <a className="button button--secondary topbar__basket" href={`#${ROUTES.supplies}`}>
+              Basket ({basketCount})
+            </a>
             <button
               className="button button--ghost topbar__logout"
               onClick={handleLogout}
