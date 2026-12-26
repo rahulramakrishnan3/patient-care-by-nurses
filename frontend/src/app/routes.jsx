@@ -7,6 +7,7 @@ import HistoryPage from "../features/careLogs/pages/HistoryPage.jsx";
 import PatientDashboard from "../features/patients/pages/PatientDashboard.jsx";
 import PatientDetailPage from "../features/patients/pages/PatientDetailPage.jsx";
 import PatientManagementPage from "../features/patients/pages/PatientManagementPage.jsx";
+import CareSuppliesPage from "../features/careSupplies/pages/CareSuppliesPage.jsx";
 import AccessDenied from "../shared/components/AccessDenied.jsx";
 import RoleGate from "../shared/components/RoleGate.jsx";
 import { ROLES } from "../shared/constants/roles.js";
@@ -26,6 +27,7 @@ function getPageTitle(route) {
     [ROUTES.patients]: "Patient management",
     [ROUTES.logEntry]: "Care log entry",
     [ROUTES.history]: "Care history",
+    [ROUTES.supplies]: "Care supplies",
   };
 
   if (matchPatientDetailRoute(route) !== null) return "Patient details";
@@ -105,6 +107,7 @@ export function AppRoutes() {
     ),
     [ROUTES.logEntry]: <CareLogEntryPage />,
     [ROUTES.history]: <HistoryPage />,
+    [ROUTES.supplies]: <CareSuppliesPage />,
   };
 
   const patientId = matchPatientDetailRoute(route);

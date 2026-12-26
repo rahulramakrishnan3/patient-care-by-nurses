@@ -7,6 +7,7 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import careLogRoutes from "./routes/careLogRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
+import supplyRoutes from "./routes/supplyRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 
 if (!process.env.JWT_SECRET) {
@@ -29,6 +30,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/care-logs", careLogRoutes);
+app.use("/api/supplies", supplyRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

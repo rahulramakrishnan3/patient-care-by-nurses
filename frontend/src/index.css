@@ -605,6 +605,103 @@
   .empty-state--small {
     @apply p-5;
   }
+
+  .topbar__basket {
+    white-space: nowrap;
+  }
+
+  .supplies-layout {
+    @apply grid items-start gap-5;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  }
+
+  .supply-catalogue,
+  .supply-request-list {
+    @apply grid gap-3;
+  }
+
+  .supply-card,
+  .supply-request-card {
+    @apply grid gap-3 rounded-xl bg-white p-4 shadow-sm;
+  }
+
+  .supply-card {
+    @apply items-center;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .supply-card > div,
+  .supply-basket__item > div,
+  .supply-request-card > div {
+    @apply grid gap-1;
+  }
+
+  .supply-card h3 {
+    @apply text-base font-semibold text-slate-950;
+  }
+
+  .supply-card p:not(.eyebrow),
+  .supply-card span,
+  .supply-basket__item span,
+  .supply-request-card span {
+    @apply text-sm text-slate-500;
+  }
+
+  .supply-basket {
+    @apply grid gap-4 p-4;
+  }
+
+  .supply-basket__list {
+    @apply m-0 grid gap-3 p-0;
+    list-style: none;
+  }
+
+  .supply-basket__item {
+    @apply grid items-center gap-2 border-b border-slate-100 pb-3;
+    grid-template-columns: minmax(0, 1fr) 76px auto;
+  }
+
+  .supply-basket__item input {
+    @apply min-h-10 px-2;
+  }
+
+  .supply-basket__item .button {
+    @apply px-2;
+  }
+
+  .supply-basket__total,
+  .supply-request-card__total {
+    @apply border-t border-slate-100 pt-3 text-sm text-slate-600;
+    grid-column: 1 / -1;
+  }
+
+  .supply-request-card__decision {
+    @apply grid gap-3 border-t border-slate-100 pt-3;
+    grid-column: 1 / -1;
+  }
+
+  .supply-request-card__actions {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .supply-request-card__decision-note {
+    @apply text-sm text-slate-500;
+    grid-column: 1 / -1;
+  }
+
+  .supply-request-list {
+    @apply m-0 p-0;
+    list-style: none;
+  }
+
+  .supply-request-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .supply-request-card > ul {
+    @apply m-0 grid gap-1 pl-5 text-sm text-slate-600;
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -643,7 +740,10 @@
   .form-grid,
   .patient-list-controls__filters,
   .patient-grid,
-  .stats-grid {
+  .stats-grid,
+  .supplies-layout,
+  .supply-card,
+  .supply-request-card {
     grid-template-columns: 1fr;
   }
 
@@ -697,6 +797,9 @@
   }
 
   .page-header,
+  .supplies-layout,
+  .supply-card,
+  .supply-request-card,
   .section-block__header,
   .form-launch-panel,
   .patient-card__top,
@@ -710,6 +813,8 @@
   }
 
   .page-header__actions .button,
+  .supply-card .button,
+  .supply-basket > .button,
   .form-launch-panel .button,
   .patient-card .button,
   .table-wrap td[data-label="Actions"] .button {

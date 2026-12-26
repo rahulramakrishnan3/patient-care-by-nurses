@@ -20,6 +20,8 @@ function PatientDetailPage({ patientId }) {
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [supplyRequests, setSupplyRequests] = useState([]);
+  const [supplyError, setSupplyError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -37,6 +39,14 @@ function PatientDetailPage({ patientId }) {
         }
       });
 
+    apiRequest(`/supplies/patients/${encodeURIComponent(patientId)}/requests`)
+      .then(({ requests }) => {
+        if (active) setSupplyRequests(requests);
+      })
+      .catch((requestError) => {
+        if (active) setSupplyError(requestError.message);
+      });
+
     return () => {
       active = false;
     };
@@ -45,6 +55,14 @@ function PatientDetailPage({ patientId }) {
   const patientLogs = useMemo(
     () => careLogs.filter((log) => log.patientId === patientId),
     [careLogs, patientId],
+  );
+  const acceptedSupplyRequests = useMemo(
+    () => supplyRequests.filter((request) => request.status === "Accepted"),
+    [supplyRequests],
+  );
+  const acceptedSupplyTotal = acceptedSupplyRequests.reduce(
+    (total, request) => total + request.totalAmount,
+    0,
   );
 
   const handleUpdatePatient = async (payload) => {
@@ -202,6 +220,47 @@ function PatientDetailPage({ patientId }) {
 
       <section className="section-block">
         <div className="section-block__header">
+          <h2>Accepted supplies and bill</h2>
+          <a href={`#${ROUTES.supplies}`}>Care supplies</a>
+        </div>
+        {supplyError ? <p className="form-error" role="alert">{supplyError}</p> : null}
+        {acceptedSupplyRequests.length ? (
+          <p className="supply-basket__total">
+            Accepted supplies total: <strong>{formatCurrency(acceptedSupplyTotal)}</strong>
+          </p>
+        ) : null}
+        {acceptedSupplyRequests.length ? (
+          <ul className="supply-request-list">
+            {acceptedSupplyRequests.map((request) => (
+                <li className="supply-request-card" key={request.id}>
+                  <div>
+                    <strong>Accepted supply request</strong>
+                    <span>
+                      {new Date(request.decidedAt || request.createdAt).toLocaleString()}
+                      {request.consentObtainedBy ? ` | Consent recorded by ${request.consentObtainedBy}` : ""}
+                    </span>
+                  </div>
+                  <strong>{formatCurrency(request.totalAmount)}</strong>
+                  <ul>
+                    {request.items.map((item) => (
+                      <li key={item.supplyId}>
+                        {item.name} x {item.quantity} {item.unit} at {formatCurrency(item.unitPrice)} each
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <div className="empty-state empty-state--small">
+            <p>No accepted supply requests have been added to this profile.</p>
+          </div>
+        )}
+        <p className="form-hint">Amounts use the demo catalogue estimates and are not a hospital billing statement.</p>
+      </section>
+
+      <section className="section-block">
+        <div className="section-block__header">
           <h2>Patient reports</h2>
         </div>
         <CareLogTimeline logs={patientLogs} patient={patient} />
@@ -243,6 +302,14 @@ function PatientDetailPage({ patientId }) {
       </FormModal>
     </div>
   );
+}
+
+function formatCurrency(amount) {
+  return new Intl.NumberFormat("en-IN", {
+    currency: "INR",
+    maximumFractionDigits: 2,
+    style: "currency",
+  }).format(amount || 0);
 }
 
 export default PatientDetailPage;

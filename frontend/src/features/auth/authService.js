@@ -16,13 +16,17 @@ export const authService = {
     return readSession();
   },
 
+  saveSession(session) {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+  },
+
   async login(credentials) {
     const session = await apiRequest("/auth/login", {
       body: JSON.stringify(credentials),
       method: "POST",
     });
-    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    return session;
+    return this.saveSession(session);
   },
 
   logout() {
@@ -34,7 +38,6 @@ export const authService = {
       body: JSON.stringify(payload),
       method: "POST",
     });
-    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    return session;
+    return this.saveSession(session);
   },
 };
