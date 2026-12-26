@@ -245,7 +245,7 @@ function CareSuppliesPage() {
               <li className="supply-request-card" key={request.id}>
                 <div>
                   {request.patient?.id ? (
-                    <a href={`#${ROUTES.patientDetail(request.patient.id}`}>
+                    <a href={`#${ROUTES.patientDetail(request.patient.id)}`}>
                       {request.patient.name}
                     </a>
                   ) : <strong>Patient record</strong>}
